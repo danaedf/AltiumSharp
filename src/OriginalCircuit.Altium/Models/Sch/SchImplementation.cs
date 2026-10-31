@@ -50,7 +50,7 @@ public sealed class SchImplementation : ISchImplementation
     /// <summary>
     /// Adds a map definer to this implementation.
     /// </summary>
-    internal void AddMapDefiner(SchMapDefiner mapDefiner) => _mapDefiners.Add(mapDefiner);
+    public void AddMapDefiner(SchMapDefiner mapDefiner) => _mapDefiners.Add(mapDefiner);
 
     // Standard ownership fields (used in SchDoc flat format)
 

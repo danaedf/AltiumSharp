@@ -705,6 +705,45 @@ public sealed class PcbPad : IPcbPad
     /// </summary>
     internal (byte Top, byte Middle, byte Bottom)? MainBlockBaseShapes { get; set; }
 
+    /// <summary>
+    /// Makes this pad a rounded rectangle on every layer, encoded the way Altium Designer authors one:
+    /// the main block keeps a <see cref="PadShape.Round"/> base shape, the per-layer tables carry
+    /// <see cref="PadShape.RoundedRectangle"/> and the corner radius, and a single full-stack entry
+    /// repeats the top size. Call after setting the pad sizes.
+    /// </summary>
+    /// <param name="cornerPercentage">Corner radius as a percentage of half the smaller side (0-100).</param>
+    public void SetRoundedRectangle(int cornerPercentage)
+    {
+        var pct = (byte)Math.Clamp(cornerPercentage, 0, 100);
+        ShapeTop = ShapeMiddle = ShapeBottom = PadShape.RoundedRectangle;
+        CornerRadiusPercentage = pct;
+        MainBlockBaseShapes = ((byte)PadShape.Round, (byte)PadShape.Round, (byte)PadShape.Round);
+        HasSizeShapeBlock = true;
+        HasRoundedRectByte = 1;
+        for (var i = 0; i < PerLayerShapes.Length; i++)
+        {
+            PerLayerShapes[i] = (byte)PadShape.RoundedRectangle;
+            PerLayerCornerRadii[i] = pct;
+        }
+        for (var i = 0; i < LayerXSizes.Length; i++)
+        {
+            LayerXSizes[i] = SizeMiddle.X.ToRaw();
+            LayerYSizes[i] = SizeMiddle.Y.ToRaw();
+            InternalLayerShapes[i] = (byte)PadShape.Round;
+        }
+        FullStackEntries.Clear();
+        FullStackEntries.Add(new PadFullStackEntry
+        {
+            LayerCode = 4,
+            Flag2 = 128,
+            Flag3 = 1,
+            Flag4 = (byte)PadShape.RoundedRectangle,
+            SizeX = SizeTop.X.ToRaw(),
+            SizeY = SizeTop.Y.ToRaw(),
+            CornerPercent = pct
+        });
+    }
+
     /// <inheritdoc />
     public CoordRect Bounds
     {

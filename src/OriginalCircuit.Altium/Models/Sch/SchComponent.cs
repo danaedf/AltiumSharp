@@ -425,7 +425,7 @@ public sealed class SchComponent : ISchComponent
     /// <summary>
     /// Adds an implementation to the component.
     /// </summary>
-    internal void AddImplementation(SchImplementation implementation) => _implementations.Add(implementation);
+    public void AddImplementation(SchImplementation implementation) => _implementations.Add(implementation);
 
     /// <inheritdoc />
     public CoordRect Bounds
